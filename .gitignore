@@ -1,0 +1,16 @@
+scratch/
+tests/
+files/
+task_pkg/
+__pycache__/
+*.pyc
+*.so
+*.log
+instruction.md
+task.md
+baseline_p12.py
+fast_opt.py
+optimize_2pauli.py
+optimize_p12.py
+/fast_eval.py
+/campaign_p12.py
