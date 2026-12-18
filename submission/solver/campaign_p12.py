@@ -10,10 +10,11 @@ import math
 import multiprocessing as mp
 import sys
 import time
+from pathlib import Path
 import numpy as np
 from scipy.optimize import minimize
 
-sys.path.insert(0, "/home/demetriobelenky/openphysics-submissions/p12-work")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fast_eval
 
 
@@ -114,7 +115,8 @@ def _worker_init(args):
 
 
 def run_regime(channel: str, n: int, R: int, q_seeds=(0.1185, 0.1165)):
-    scratch = "/home/demetriobelenky/openphysics-submissions/p12-work/scratch"
+    scratch = Path(__file__).resolve().parents[2] / "scratch"
+    scratch.mkdir(parents=True, exist_ok=True)
     R_mat = fast_eval.build_rotation_matrix(n)
     inits = make_structured_inits(n, R, seed=500 + 13 * n + R)
 
@@ -163,7 +165,7 @@ def run_regime(channel: str, n: int, R: int, q_seeds=(0.1185, 0.1165)):
 
     if best_V_overall is not None:
         rows = [[[float(np.real(z)), float(np.imag(z))] for z in row] for row in best_V_overall]
-        out_path = os.path.join(scratch, f"camp_{channel}_n{n}_R{R}.json")
+        out_path = scratch / f"camp_{channel}_n{n}_R{R}.json"
         with open(out_path, "w") as f:
             json.dump({"n": n, "q": f"{best_q_overall:.6f}", "rows": rows}, f)
         print(f"==> SAVED {out_path}: q={best_q_overall:.6f}, ic={best_ic_overall:.4e}", flush=True)

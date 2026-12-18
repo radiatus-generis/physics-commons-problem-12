@@ -228,10 +228,32 @@ def eval_ic_and_grad(V: np.ndarray, R_mat: np.ndarray, blocks, return_grad: bool
 
 
 if __name__ == "__main__":
+    import argparse
+    import os
     import sys
-    sys.path.insert(0, "/home/demetriobelenky/openphysics-submissions/p12-work/tests")
-    import check
     from fractions import Fraction
+    from pathlib import Path
+
+    default_checker_dir = Path(
+        os.environ.get("P12_CHECKER_DIR", Path(__file__).resolve().parents[2] / "tests")
+    )
+    parser = argparse.ArgumentParser(description="Standalone fast_eval self-test against task checker.")
+    parser.add_argument(
+        "--checker-dir",
+        type=Path,
+        default=default_checker_dir,
+        help="Directory containing check.py (or set P12_CHECKER_DIR).",
+    )
+    args = parser.parse_args()
+
+    checker_dir = args.checker_dir.resolve()
+    if not (checker_dir / "check.py").is_file():
+        raise FileNotFoundError(
+            f"Task checker not found at {checker_dir / 'check.py'}; "
+            "pass --checker-dir or set P12_CHECKER_DIR."
+        )
+    sys.path.insert(0, str(checker_dir))
+    import check
 
     n = 8
     q = 0.111
